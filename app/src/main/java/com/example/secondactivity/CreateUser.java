@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class CreateUser extends AppCompatActivity {
 
-    private EditText etNavn, enMail, etPassword;
+    private EditText etNavn, enMail, etPassword, etKort;
     private Button RegisterBruger;
 
     @Override
@@ -29,6 +29,7 @@ public class CreateUser extends AppCompatActivity {
         etNavn=findViewById(R.id.etName); //link Det til hvad det er. skal gøres med alle komponenter
         enMail=findViewById(R.id.enMail);
         etPassword=findViewById(R.id.etPassword);
+
         RegisterBruger=findViewById(R.id.Register);
 
         RegisterBruger.setOnClickListener(v ->
@@ -46,6 +47,10 @@ public class CreateUser extends AppCompatActivity {
             }
             if (password.length() < 6) {
                 etPassword.setError("Password must be at least 6 characters");
+                return;
+            }
+            if (password.length() < 6) {
+                etKort.setError("Password must be at least 6 characters");
                 return;
             }
 

@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class EditUser extends AppCompatActivity {
 
-    private EditText etNewName, etNewPassword;
+    private EditText etNewName, etNewPassword, CardInfo;
     private Button btnSaveChanges;
 
     @Override
@@ -21,6 +21,7 @@ public class EditUser extends AppCompatActivity {
         etNewName = findViewById(R.id.etNewName);
         etNewPassword = findViewById(R.id.etNewPassword);
         btnSaveChanges = findViewById(R.id.btnSaveChanges);
+        CardInfo = findViewById(R.id.CardInfo);
 
         SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
 
@@ -28,9 +29,13 @@ public class EditUser extends AppCompatActivity {
         String currentName = prefs.getString("user_name", "");
         etNewName.setText(currentName);
 
+        String currentCard = prefs.getString("card_info", "");
+        CardInfo.setText(currentCard);
+
         btnSaveChanges.setOnClickListener(v -> {
             String updatedName = etNewName.getText().toString().trim();
             String updatedPassword = etNewPassword.getText().toString().trim();
+            String updatedCard = CardInfo.getText().toString().trim();
 
             SharedPreferences.Editor editor = prefs.edit();
 
@@ -44,6 +49,12 @@ public class EditUser extends AppCompatActivity {
                     return;
                 }
                 editor.putString("user_password", updatedPassword);
+            }
+
+            if (!updatedCard.isEmpty()) {
+                editor.putString("card_info", updatedCard);
+            } else {
+                editor.remove("card_info");
             }
 
             editor.apply();

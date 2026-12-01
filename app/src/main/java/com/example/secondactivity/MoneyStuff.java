@@ -26,7 +26,8 @@ public class MoneyStuff extends AppCompatActivity {
     private SharedPreferences prefs;
     private static final String PREFS_NAME = "MoneyPrefs";
     private static final String KEY_ITEMS = "saved_money_items";
-
+    private static final String USER_PREFS_NAME = "UserPrefs";
+    private static final String KEY_CARD_INFO = "card_info";
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -48,6 +49,18 @@ public class MoneyStuff extends AppCompatActivity {
         Send.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (!hasCardInfo()) {
+                    new AlertDialog.Builder(MoneyStuff.this)
+                            .setTitle("Card info required")
+                            .setMessage("Please fill out your card info in Edit User before sending money.")
+                            .setPositiveButton("Edit User", (dialog, which) -> {
+                                Intent intent = new Intent(MoneyStuff.this, EditUser.class);
+                                startActivity(intent);
+                            })
+                            .setNegativeButton("Cancel", null)
+                            .show();
+                    return;
+                }
                 AlertDialog.Builder builder = new AlertDialog.Builder(MoneyStuff.this);
                 builder.setTitle("Send");
 
@@ -118,6 +131,11 @@ public class MoneyStuff extends AppCompatActivity {
 
         });
     }
+    private boolean hasCardInfo() {
+        SharedPreferences userPrefs = getSharedPreferences(USER_PREFS_NAME, MODE_PRIVATE);
+        String card = userPrefs.getString(KEY_CARD_INFO, "").trim();
+        return !card.isEmpty();
+    }
     private void addEntryView(LinearLayout linearlayout, String text) {
         TextView textView = new TextView(MoneyStuff.this);
         textView.setText(text);
@@ -160,7 +178,6 @@ public class MoneyStuff extends AppCompatActivity {
         view.setPadding(0, 5, 0,5 );
 
     }
-
 
 
 }

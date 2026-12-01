@@ -41,6 +41,18 @@
         app2:layout_constraintStart_toStartOf="parent"
         app2:layout_constraintTop_toBottomOf="@id/etNewPassword" />
 
+    <EditText
+        android:id="@+id/CardInfo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="76dp"
+        android:hint="Card info"
+        android:inputType="textPassword"
+        app2:layout_constraintEnd_toEndOf="parent"
+        app2:layout_constraintHorizontal_bias="0.0"
+        app2:layout_constraintStart_toStartOf="parent"
+        app2:layout_constraintTop_toBottomOf="@id/enNewMail" />
+
     <Button
         android:id="@+id/btnSaveChanges"
         android:layout_width="wrap_content"
@@ -48,7 +60,7 @@
         android:layout_marginTop="76dp"
         android:text="Save changes"
         app2:layout_constraintStart_toStartOf="parent"
-        app2:layout_constraintTop_toBottomOf="@id/enNewMail" />
+        app2:layout_constraintTop_toBottomOf="@id/CardInfo" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
