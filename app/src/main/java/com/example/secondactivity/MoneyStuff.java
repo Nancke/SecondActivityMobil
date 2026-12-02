@@ -103,6 +103,18 @@ public class MoneyStuff extends AppCompatActivity {
         Request.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (!hasCardInfo()) {
+                    new AlertDialog.Builder(MoneyStuff.this)
+                            .setTitle("Card info required")
+                            .setMessage("Please fill out your card info in Edit User before sending money.")
+                            .setPositiveButton("Edit User", (dialog, which) -> {
+                                Intent intent = new Intent(MoneyStuff.this, EditUser.class);
+                                startActivity(intent);
+                            })
+                            .setNegativeButton("Cancel", null)
+                            .show();
+                    return;
+                }
                 AlertDialog.Builder builder = new AlertDialog.Builder(MoneyStuff.this);
                 builder.setTitle("Request");
                 final EditText input = new EditText(MoneyStuff.this);
