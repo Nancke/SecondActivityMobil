@@ -21,6 +21,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
+
 public class MoneyStuff extends AppCompatActivity {
 
     private SharedPreferences prefs;
@@ -73,6 +74,12 @@ public class MoneyStuff extends AppCompatActivity {
 
                 builder.setPositiveButton("Confirm", (dialog, which) -> {
                     String amount = input.getText().toString();
+                    if (amount.isEmpty()) return;
+
+                    if (!isOnline()) {
+                        android.widget.Toast.makeText(MoneyStuff.this, "No internet connection", android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     String entryText = "sent:" + amount + "kr";
                     addEntryView(linearlayout, entryText);
                     saveEntry(entryText);
@@ -124,6 +131,12 @@ public class MoneyStuff extends AppCompatActivity {
 
                 builder.setPositiveButton("Confirm", (dialog, which) -> {
                     String amount = input.getText().toString();
+                    if (amount.isEmpty()) return;
+
+                    if (!isOnline()) {
+                        android.widget.Toast.makeText(MoneyStuff.this, "No internet connection", android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     String entryText = "Requested:" + amount + "kr";
                     addEntryView(linearlayout, entryText);
                     saveEntry(entryText);
@@ -190,6 +203,26 @@ public class MoneyStuff extends AppCompatActivity {
         view.setPadding(0, 5, 0,5 );
 
     }
+    private boolean isOnline() {
+        android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return false;
 
+        android.net.Network active = cm.getActiveNetwork();
+        if (active != null) {
+            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+            if (caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                return true;
+            }
+        }
+
+        for (android.net.Network net : cm.getAllNetworks()) {
+            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            if (caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
 }
