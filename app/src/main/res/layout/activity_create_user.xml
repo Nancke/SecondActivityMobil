@@ -19,6 +19,17 @@
         android:inputType="textPersonName"
         />
 
+    <ImageView
+        android:id="@+id/goback"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/baseline_arrow_back_24"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
     <EditText
         android:id="@+id/etPassword"
         android:layout_width="match_parent"

@@ -22,7 +22,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-
+    Button Login;
     Button goToNext;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher =
@@ -33,18 +33,19 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setContentView(R.layout.activity_main);
 
         goToNext = findViewById(R.id.gotoNext);
+        Login = findViewById(R.id.login);
 
-        goToNext.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(MainActivity.this, CreateUser.class);
-                startActivity(intent);
+        goToNext.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, CreateUser.class);
+            startActivity(intent);
+        });
 
-            }
+        Login.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, LoginUser.class);
+            startActivity(intent);
         });
 
 
@@ -76,12 +77,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void askNotificationPermission() {
-        // Only required for Android 13 (API 33 / TIRAMISU) and above
+        // Only required for Android 13 (API 33 / TIRAMISU) and above, hvilket dette aparetnly er
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
 
-                // Launch the system permission pop-up
+                // sender system permission pop-up
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         }
