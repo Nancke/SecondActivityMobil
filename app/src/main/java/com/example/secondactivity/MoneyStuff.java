@@ -21,6 +21,10 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 
 public class MoneyStuff extends AppCompatActivity {
 
@@ -28,7 +32,7 @@ public class MoneyStuff extends AppCompatActivity {
     private static final String PREFS_NAME = "MoneyPrefs";
     private static final String KEY_ITEMS = "saved_money_items";
     private static final String USER_PREFS_NAME = "UserPrefs";
-    private static final String KEY_CARD_INFO = "card_info";
+    private String activeEmail = "";
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
@@ -36,6 +40,9 @@ public class MoneyStuff extends AppCompatActivity {
         setContentView(R.layout.activity_money_stuff);
 
         prefs = getSharedPreferences("", MODE_PRIVATE);
+
+        SharedPreferences userPrefs = getSharedPreferences(USER_PREFS_NAME, MODE_PRIVATE);
+        activeEmail = userPrefs.getString("active_user_email", "").trim().toLowerCase();
 
         ImageView back = findViewById(R.id.goback);
         // forbinder knappen til sin id
@@ -47,19 +54,10 @@ public class MoneyStuff extends AppCompatActivity {
 
         loadSavedEntries(linearlayout);
 
-        Send.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+
+            Send.setOnClickListener(v -> {
                 if (!hasCardInfo()) {
-                    new AlertDialog.Builder(MoneyStuff.this)
-                            .setTitle("Card info required")
-                            .setMessage("Please fill out your card info in Edit User before sending money.")
-                            .setPositiveButton("Edit User", (dialog, which) -> {
-                                Intent intent = new Intent(MoneyStuff.this, EditUser.class);
-                                startActivity(intent);
-                            })
-                            .setNegativeButton("Cancel", null)
-                            .show();
+                    showMissingCardDialog();
                     return;
                 }
                 AlertDialog.Builder builder = new AlertDialog.Builder(MoneyStuff.this);
@@ -94,34 +92,23 @@ public class MoneyStuff extends AppCompatActivity {
 
                 //pop-op
                 builder.show();
-            }
-        });
-
-
-        back.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(MoneyStuff.this, SecoundActivity.class);
-                startActivity(intent);
-            }
 
         });
 
-        Request.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!hasCardInfo()) {
-                    new AlertDialog.Builder(MoneyStuff.this)
-                            .setTitle("Card info required")
-                            .setMessage("Please fill out your card info in Edit User before sending money.")
-                            .setPositiveButton("Edit User", (dialog, which) -> {
-                                Intent intent = new Intent(MoneyStuff.this, EditUser.class);
-                                startActivity(intent);
-                            })
-                            .setNegativeButton("Cancel", null)
-                            .show();
-                    return;
-                }
+
+        back.setOnClickListener(view -> {
+            Intent intent = new Intent(MoneyStuff.this, SecoundActivity.class);
+            startActivity(intent);
+        });
+
+
+
+        Request.setOnClickListener(v -> {
+                    if (!hasCardInfo()) {
+                        showMissingCardDialog();
+                        return;
+                    }
+
                 AlertDialog.Builder builder = new AlertDialog.Builder(MoneyStuff.this);
                 builder.setTitle("Request");
                 final EditText input = new EditText(MoneyStuff.this);
@@ -152,15 +139,61 @@ public class MoneyStuff extends AppCompatActivity {
 
                 //pop-op
                 builder.show();
-            }
+
 
         });
     }
-    private boolean hasCardInfo() {
+    @Override
+    protected void onResume() {
+        super.onResume();
         SharedPreferences userPrefs = getSharedPreferences(USER_PREFS_NAME, MODE_PRIVATE);
-        String card = userPrefs.getString(KEY_CARD_INFO, "").trim();
-        return !card.isEmpty();
+        activeEmail = userPrefs.getString("active_user_email", "").trim().toLowerCase();
+        LinearLayout linearlayout = findViewById(R.id.Lineargroup);
+        if (linearlayout != null) {
+            loadSavedEntries(linearlayout);
+        }
     }
+
+    private void showMissingCardDialog() {
+        new AlertDialog.Builder(MoneyStuff.this)
+                .setTitle("Card info required")
+                .setMessage("Please fill out your card info in Edit User before sending or requesting money.")
+                .setPositiveButton("Edit User", (dialog, which) -> {
+                    Intent intent = new Intent(MoneyStuff.this, EditUser.class);
+                    startActivity(intent);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }//added i stedet for tidligere code til info om kort mangler. plus en direkte knap til og ændre det
+
+    private boolean hasCardInfo() {
+        if (activeEmail.isEmpty()) {
+            return false;
+        } // det burde ikke være muligt ikke og have en mail men better safe than sorry
+
+        SharedPreferences userPrefs = getSharedPreferences(USER_PREFS_NAME, MODE_PRIVATE);
+        String usersJson = userPrefs.getString("users_list", "[]");
+        //tager fra listen af user der blevet lavet i "create user" i stedet for bare kun random users
+        try {
+            JSONArray usersArray = new JSONArray(usersJson);
+            for (int i = 0; i < usersArray.length(); i++) {
+                JSONObject user = usersArray.getJSONObject(i);
+                String email = user.optString("email", "").trim().toLowerCase(); // bare for og gøre det lidt mere smooth
+                if (activeEmail.equals(email)) {
+                    String card = user.optString("card_info", "").trim();
+                    return !card.isEmpty();
+                }
+            }
+        } catch (JSONException e) {
+            e.printStackTrace(); //stadigt lidt usikker med den her men den kode jeg fandt til referance hade det, og løb ind i problmere ved og fjerne det
+        }
+        return false;
+    }
+
+    private String getUserItemsKey() {
+        return activeEmail.isEmpty() ? KEY_ITEMS : KEY_ITEMS + "_" + activeEmail;
+    }//så det faktisk er unikt for folk ders sende og request historik
+
     private void addEntryView(LinearLayout linearlayout, String text) {
         TextView textView = new TextView(MoneyStuff.this);
         textView.setText(text);
@@ -169,14 +202,15 @@ public class MoneyStuff extends AppCompatActivity {
     }
 
     private void saveEntry(String entryText) {
-        String existing = prefs.getString(KEY_ITEMS, "MoneyTrack");
+        String key = getUserItemsKey();
+        String existing = prefs.getString(key, "MoneyTrack");
         String updated = existing.isEmpty() ? entryText : existing + ";;" + entryText;
-        prefs.edit().putString(KEY_ITEMS, updated).apply();
+        prefs.edit().putString(key, updated).apply();
     }
 
     private void loadSavedEntries(LinearLayout linearlayout) {
         linearlayout.removeAllViews();
-        String saved = prefs.getString(KEY_ITEMS, "");
+        String saved = prefs.getString(getUserItemsKey(), "");
         if (!saved.isEmpty()) {
             String[] items = saved.split(";;");
             for (String item : items) {
@@ -184,6 +218,7 @@ public class MoneyStuff extends AppCompatActivity {
             }
         }
     }
+
     private void showMoneyNotification(String title, String message) {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, "messages")
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
@@ -193,16 +228,16 @@ public class MoneyStuff extends AppCompatActivity {
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
 
-
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
             notificationManager.notify((int) System.currentTimeMillis(), builder.build());
         }
     }
-    void styletextview(TextView view){
-        view.setTextSize((float) 16);
-        view.setPadding(0, 5, 0,5 );
 
+    void styletextview(TextView view) {
+        view.setTextSize(16f);
+        view.setPadding(0, 5, 0, 5);
     }
+
     private boolean isOnline() {
         android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
                 getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
@@ -224,5 +259,4 @@ public class MoneyStuff extends AppCompatActivity {
         }
         return false;
     }
-
 }
